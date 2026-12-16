@@ -51,7 +51,7 @@ export const useUserStore = defineStore('user', () => {
       user.value = await authApi.getMe()
       return user.value
     } catch (reason) {
-      logout()
+      if (reason.status === 401 || reason.status === 403) logout()
       throw reason
     }
   }

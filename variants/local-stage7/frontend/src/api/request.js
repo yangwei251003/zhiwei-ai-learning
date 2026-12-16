@@ -16,6 +16,8 @@ apiClient.interceptors.response.use(
   (response) => response.data?.data ?? response.data,
   (error) => {
     const message = error.response?.data?.detail || error.response?.data?.message || error.message
-    return Promise.reject(new Error(message || '网络请求失败'))
+    const reason = new Error(error.response ? message || '请求未完成' : '连接失败，请检查网络或后端服务后重试。')
+    reason.status = error.response?.status
+    return Promise.reject(reason)
   },
 )

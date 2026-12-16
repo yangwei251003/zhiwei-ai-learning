@@ -12,7 +12,7 @@ import {
   PhSun as Sun,
   PhX as X,
 } from '@phosphor-icons/vue'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAppStore } from '@/stores/app'
@@ -31,11 +31,23 @@ const navItems = [
 ]
 
 const initials = computed(() => userStore.user?.username?.slice(0, 1) || '学')
-const connectionLabel = computed(() => userStore.user ? '后端服务已连接' : '正在检查后端')
+const syncFailed = ref(false)
+const connectionLabel = computed(() => userStore.user ? '后端服务已连接' : syncFailed.value ? '未连接' : '正在检查后端')
 
-onMounted(() => {
-  if (userStore.token && !userStore.user) userStore.loadMe().catch(() => router.replace('/login'))
-})
+async function syncIdentity() {
+  if (userStore.user) return
+  syncFailed.value = false
+  try {
+    if (await userStore.loadMe()) return
+  } catch {
+    if (userStore.token) {
+      syncFailed.value = true
+      return
+    }
+  }
+  router.replace({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } })
+}
+onMounted(syncIdentity)
 
 function logout() {
   userStore.logout()
@@ -44,7 +56,15 @@ function logout() {
 </script>
 
 <template>
-  <div class="app-shell">
+  <main v-if="!userStore.user" class="page-stage" role="status">
+    <template v-if="syncFailed">
+      <p>无法确认登录状态，请检查网络或后端服务后重试。</p>
+      <button type="button" @click="syncIdentity">重试连接</button>
+      <button type="button" @click="logout">重新登录</button>
+    </template>
+    <p v-else>正在检查后端连接…</p>
+  </main>
+  <div v-else class="app-shell">
     <aside class="app-sidebar" :class="{ 'is-open': appStore.sidebarOpen }">
       <div class="brand-lockup">
         <img src="/assets/mascot-logo.png" width="44" height="44" alt="" />

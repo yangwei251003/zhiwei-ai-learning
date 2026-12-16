@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 export const routes = [
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue'), meta: { public: true } },
   { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { public: true } },
   { path: '/register', name: 'register', component: () => import('@/views/RegisterView.vue'), meta: { public: true } },
   { path: '/', name: 'home', component: () => import('@/views/HomeView.vue'), meta: { requiresAuth: true } },
@@ -17,7 +18,7 @@ export function createAppRouter(history = createWebHistory(), authenticated = ()
     if (to.meta.requiresAuth && !authenticated()) {
       return { name: 'login', query: { redirect: to.fullPath } }
     }
-    if (to.meta.public && authenticated()) return { name: 'home' }
+    if (to.name === 'login' && authenticated()) return { name: 'home' }
     return true
   })
   return router
