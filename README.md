@@ -140,3 +140,7 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## 交互演示 · 沿着引用学一课
+
+为什么两张表合并后会多出行？切换学习偏好，再查证答案。本课使用虚构讲义与本地匹配，不调用模型。 从 docs/site/index.html 的体验入口进入。
